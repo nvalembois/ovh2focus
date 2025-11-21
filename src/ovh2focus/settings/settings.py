@@ -1,4 +1,4 @@
-from typing import Optional, Annotated
+from typing import Optional, Annotated, Self, Protocol
 from enum import Enum
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import field_validator, AliasChoices, SecretStr, Field
@@ -35,3 +35,9 @@ class Settings(BaseSettings):
         frozen=True,
     )
     # SECRET_KEY: SecretStr = SecretStr("default-secret-key")
+
+# Singleton pattern
+def get_settings(*args, **kwargs) -> Settings:
+    if not hasattr(get_settings, "instance"):
+        get_settings.instance = Settings(*args, **kwargs)
+    return get_settings.instance

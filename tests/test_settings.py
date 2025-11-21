@@ -4,7 +4,7 @@ from unittest import mock
 from pydantic_settings import BaseSettings
 from typing import Any, Dict, Self
 
-from ovh2focus.settings.settings import Settings, LogLevel
+from ovh2focus.settings.settings import Settings, LogLevel, get_settings
 
 
 class ValueSetting:
@@ -49,7 +49,6 @@ def test_settings_defaults() -> None:
 def test_settings_from_env() -> None:
     """Test the settings from env."""
     settings = Settings()
-    print(f"{settings.TEST} == {os.environ.get('TEST')}")
     validate_settings(settings, SETTINGS)
 
 
@@ -74,6 +73,12 @@ def test_settings_from_dotenv(configure_dotenv) -> None:
     settings = Settings(_env_file=configure_dotenv, _env_file_encoding="utf-8")
     validate_settings(settings, SETTINGS)
 
+def test_settings_singleton(configure_dotenv) -> None:
+    """Test the settings from singleton using dotenv."""
+    settings = get_settings(_env_file=configure_dotenv, _env_file_encoding="utf-8")
+    validate_settings(settings, SETTINGS)
+    settings = get_settings()
+    validate_settings(settings, SETTINGS)
 
 if __name__ == "__main_":
     unittest.main()
